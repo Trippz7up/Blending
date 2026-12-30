@@ -1,59 +1,53 @@
 <!doctype html><html lang="ms"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Terminal 3 Blending Ratio</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0b4f4a">
+<title>Naphtha Blending</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#060b07">
 <style>
-:root{--bg:#f2f4f3;--c:#fff;--t:#17211f;--a:#0b4f4a;--l:#d5ddda;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#101615;--c:#19211f;--t:#e6eeec;--a:#2a8c82;--l:#33413d;color-scheme:dark}}
-body{margin:0;padding:env(safe-area-inset-top) 10px 30px;background:var(--bg);color:var(--t);font:15px system-ui,sans-serif;max-width:560px;margin:auto}
-nav{display:flex;gap:6px;padding:10px 0}button{flex:1;padding:10px;border:1px solid var(--l);border-radius:8px;background:var(--c);color:var(--t);font:inherit}
-button.on{background:var(--a);color:#fff}
-section{background:var(--c);border:1px solid var(--l);border-radius:10px;padding:10px;margin-bottom:10px}
-h3{margin:0 0 8px;font-size:15px}label{display:block;font-size:12px}
-input{width:100%;box-sizing:border-box;padding:8px;border:1px solid var(--l);border-radius:6px;background:var(--bg);color:var(--t);font-size:16px}
-.g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:6px}
-output{display:block;font-weight:600;font-variant-numeric:tabular-nums}
-</style></head><body><h2>Terminal 3 Blending</h2><nav></nav><main></main><script>
-const T={"Transfer T1":[["TK-A",1.142,50,"",""],["TK-B",1.142,50,"",""],["TK-C",1.142,50,17349,17342],["TK-D",1.142,50,13740,13734]],
-"Transfer 2":[["TK-E",1.102,70,"",""],["TK-F",2.559,50,16742,15867],["TK-G",1.797,50,"",""],["TK-H",1.797,30,10880,9700]]};
-const D=[["TK-5100E",22240,154,80,100],["TK-5100F",22240,154,80,100],["TK-5100G",3063,188,120,130],["TK-5100H",22240,154,120,130]];
-let S={};try{S=JSON.parse(localStorage.t3||"{}")}catch(e){}
-let tab=S.tab||"Transfer T1";
-const v=(k,d)=>S[k]??d,n=k=>parseFloat(document.querySelector(`[data-k="${k}"]`).value)||0;
+:root{color-scheme:dark;--g:#4dff88;--d:#7fa88b;--l:#1d3a26;--c:#0b130d;--r:#ff6666}
+body{margin:0 auto;max-width:520px;padding:env(safe-area-inset-top) 12px 30px;background:#060b07;color:#d6f5de;font:14px ui-monospace,Menlo,Consolas,monospace}
+h1{font-size:19px;color:var(--g);margin:16px 0 10px}h1::before{content:"> "}h1::after{content:"_"}
+nav,.act{display:flex;gap:8px;margin-bottom:10px}button{flex:1;padding:11px 4px;background:var(--c);color:var(--g);border:1px solid var(--l);border-radius:4px;font:inherit}
+button.on{background:var(--g);color:#041007;font-weight:700}
+section{background:var(--c);border:1px solid var(--l);border-radius:4px;padding:12px;margin-bottom:10px}
+section.bad{border-color:var(--r)}h3{margin:0 0 8px;color:var(--g);font-size:14px}
+.g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}label{font-size:11px;color:var(--d);min-width:0}
+input{width:100%;box-sizing:border-box;margin-top:3px;padding:8px 6px;background:#060b07;color:var(--g);border:1px solid var(--l);border-radius:4px;font:16px ui-monospace,monospace}
+dl{display:grid;grid-template-columns:1fr auto;gap:3px 8px;margin:10px 0 0}dt{color:var(--d)}dd{margin:0;text-align:right}
+summary{color:var(--d);font-size:12px;margin:10px 0 6px}.ok{color:var(--g)}.no{color:var(--r)}.msg:not(:empty){margin-top:8px;color:var(--r)}
+</style></head><body><h1>Naphtha Blending</h1><nav></nav><main></main>
+<div class="act"><button id="share">Salin / Share</button></div>
+<div class="act"><button id="shift">Shift baru</button><button id="reset">Reset</button></div><script>
+const T={"Transfer T1":[["TK-A",1.142],["TK-B",1.142],["TK-C",1.142],["TK-D",1.142]],"Transfer T3":[["TK-E",1.102],["TK-F",2.559],["TK-G",1.797],["TK-H",1.797]]};
+let S={};try{S=JSON.parse(localStorage.t3b||"{}")}catch(e){}
+let tab=T[S.tab]?S.tab:"Transfer T1",text="";
+const $=q=>document.querySelector(q),raw=k=>S[k]??"",num=(k,d=0)=>{const x=parseFloat(S[k]??d);return isNaN(x)?0:x};
 const f=x=>x.toLocaleString("en-US",{maximumFractionDigits:3});
-const inp=(k,l,d,type="number")=>`<label>${l}<input data-k="${k}" type="${type}" step="any" inputmode="decimal" value="${v(k,d)}"></label>`;
-const out=(id,l)=>`<label>${l}<output id="${id}">0</output></label>`;
-const set=(id,x)=>document.getElementById(id).textContent=x;
+const inp=(k,l,d="")=>`<label>${l}<input data-k="${k}" type="number" step="any" inputmode="decimal" value="${S[k]??d}"></label>`;
+const rows=a=>a.map(([l,v,c])=>`<dt>${l}</dt><dd class="${c||""}">${v}</dd>`).join("");
+const save=()=>{try{localStorage.t3b=JSON.stringify(S)}catch(e){}};
 function draw(){
-document.querySelector("nav").innerHTML=[...Object.keys(T),"Bottom Drain"].map(x=>`<button class="${x==tab?"on":""}">${x}</button>`).join("");
-let h="";
-if(T[tab]){
-h+=`<section><div class="g">${inp(tab+"t1","Masa mula","","time")}${inp(tab+"t2","Masa latest","","time")}</div></section>`;
-T[tab].forEach(([id,vol,req,a,b])=>{const k=tab+id;h+=`<section><h3>${id}</h3>
-<div class="g">${inp(k+"a","Level mula",a)}${inp(k+"b","Level latest",b)}${inp(k+"r","Ratio diminta %",req)}</div>
-<div class="g">${inp(k+"v","VOL",vol)}${inp(k+"d","Density",.67)}${inp(k+"c","VCF",.98)}</div>
-<div class="g">${out(k+"m1","MT mula")}${out(k+"m2","MT latest")}${out(k+"x","Beza MT")}</div>
-<div class="g">${out(k+"q","MT diminta")}${out(k+"p","Ratio sebenar %")}</div></section>`});
-h+=`<section><h3>Jumlah</h3><div class="g">${out("s1","MT mula")}${out("s2","MT latest")}${out("sx","Beza MT")}</div></section>`;
-}else D.forEach(([id,l,w,min,max])=>{h+=`<section><h3>${id}</h3>
-<div class="g">${inp(id+"l","Level sebelum",l)}${inp(id+"w","Water cut",w)}</div>
-<div class="g">${inp(id+"n","Min",min)}${inp(id+"x","Max",max)}</div>
-<div class="g">${out(id+"q1","Drain (min)")}${out(id+"a1","Level selepas")}</div>
-<div class="g">${out(id+"q2","Drain (max)")}${out(id+"a2","Level selepas")}</div></section>`});
-document.querySelector("main").innerHTML=h+`<button id="r">Reset tab ini</button>`;calc()}
+$("nav").innerHTML=Object.keys(T).map(x=>`<button class="${x==tab?"on":""}">${x}</button>`).join("");
+$("main").innerHTML=T[tab].map(([id,vol])=>{const k=tab+id;return`<section id="s-${id}"><h3>[${id}]</h3><div class="g">${inp(k+"a","Level mula")}${inp(k+"b","Level latest")}${inp(k+"r","Ratio %")}</div>
+<dl></dl><div class="msg"></div><details><summary>VOL / Density / VCF</summary><div class="g">${inp(k+"v","VOL",vol)}${inp(k+"d","Density",.67)}${inp(k+"c","VCF",.98)}</div></details></section>`}).join("")+`<section id="sum"><h3>[JUMLAH]</h3><dl></dl><div class="msg"></div></section>`;calc()}
 function calc(){
-if(T[tab]){
-const R=T[tab].map(([id])=>{const k=tab+id,m=s=>n(k+s)*n(k+"v")*n(k+"d")*n(k+"c"),a=m("a"),b=m("b");
-const ready=document.querySelector(`[data-k="${k}a"]`).value!==""&&document.querySelector(`[data-k="${k}b"]`).value!=="";
-const half=(document.querySelector(`[data-k="${k}a"]`).value!=="")!=(document.querySelector(`[data-k="${k}b"]`).value!=="");
-set(k+"m1",f(a));set(k+"m2",f(b));return{k,a,b,half,x:ready?a-b:0}});
-const s=p=>R.reduce((t,r)=>t+r[p],0),X=s("x");
-R.forEach(r=>{set(r.k+"x",r.half?"Isi 2 level":f(r.x));set(r.k+"q",f(X*n(r.k+"r")/100));set(r.k+"p",X?f(r.x*100/X):"0")});
-set("s1",f(s("a")));set("s2",f(s("b")));set("sx",f(X));
-}else D.forEach(([id])=>[["n",1],["x",2]].forEach(([m,i])=>{const q=n(id+"w")-n(id+m);set(id+"q"+i,f(q));set(id+"a"+i,f(n(id+"l")-q))}))}
-const save=()=>{try{localStorage.t3=JSON.stringify(S)}catch(e){}};
+const R=T[tab].map(([id,vol])=>{const k=tab+id,m=num(k+"v",vol)*num(k+"d",.67)*num(k+"c",.98),a=num(k+"a"),b=num(k+"b");
+const ha=raw(k+"a")!=="",hb=raw(k+"b")!=="",up=ha&&hb&&b>a,ok=ha&&hb&&!up;
+return{id,m,ha,hb,up,ok,drop:ok?a-b:0,x:ok?(a-b)*m:0,m1:a*m,m2:b*m,r:num(k+"r"),hr:raw(k+"r")!==""}});
+const sum=p=>R.reduce((t,r)=>t+r[p],0),X=sum("x"),P=sum("r");
+text=`NAPHTHA BLENDING - ${tab}\n${new Date().toLocaleString("en-GB")}\n`;
+R.forEach(r=>{const s=$("#s-"+r.id),p=X?r.x*100/X:0,out=[["MT mula / latest",f(r.m1*r.ha)+" / "+f(r.m2*r.hb)],["Beza MT",f(r.x)]];
+if(r.ok&&X){const df=p-r.r;out.push(["Ratio sebenar",f(p)+"%"+(r.hr?` (${df>0?"+":""}${f(df)})`:""),r.hr?(Math.abs(df)<=2?"ok":"no"):""]);
+if(r.hr&&r.m){const t=X*r.r/100/r.m,j=t-r.drop;out.push(["MT diminta",f(X*r.r/100)],["Level patut turun",f(t)],["Pelarasan",Math.abs(j)<.5?"Cukup":j>0?"Kurang "+f(j):"Lebih "+f(-j)])}
+text+=`${r.id}: ${f(r.x)} MT, ${f(p)}%${r.hr?" (diminta "+f(r.r)+"%)":""}\n`}
+s.querySelector("dl").innerHTML=rows(out);s.classList.toggle("bad",r.up);
+s.querySelector(".msg").textContent=r.up?"! Level latest lebih tinggi daripada level mula. Tank ini tidak dikira.":r.ha!=r.hb?"Isi kedua-dua level.":""});
+$("#sum dl").innerHTML=rows([["MT mula",f(R.reduce((t,r)=>t+r.m1*r.ha,0))],["MT latest",f(R.reduce((t,r)=>t+r.m2*r.hb,0))],["Beza MT",f(X)],["Ratio diminta",f(P)+"%"]]);
+$("#sum .msg").textContent=R.some(r=>r.hr)&&Math.abs(P-100)>.01?"! Jumlah ratio diminta bukan 100%.":"";
+text+=`JUMLAH: ${f(X)} MT`+(R.some(r=>r.up)?"\n! Ada level salah, semak semula.":"")}
 addEventListener("input",e=>{S[e.target.dataset.k]=e.target.value;save();calc()});
-addEventListener("click",e=>{if(e.target.closest("nav button"))tab=S.tab=e.target.textContent;
-else if(e.target.id=="r"){if(e.target.textContent!="Tekan lagi untuk sahkan"){e.target.textContent="Tekan lagi untuk sahkan";return}
-document.querySelectorAll("main input").forEach(i=>delete S[i.dataset.k])}else return;save();draw()});
+addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;
+if(b.parentNode.tagName=="NAV"){tab=S.tab=b.textContent;save();draw();return}
+if(b.id=="share"){try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);b.textContent="Disalin";setTimeout(()=>b.textContent="Salin / Share",1500)}}catch(e){}return}
+if(!b.dataset.old){b.dataset.old=b.textContent;b.textContent="Tekan lagi";setTimeout(()=>{b.textContent=b.dataset.old;delete b.dataset.old},3000);return}
+T[tab].forEach(([id])=>{const k=tab+id;if(b.id=="shift"){if(raw(k+"b")!==""){S[k+"a"]=S[k+"b"];delete S[k+"b"]}}else["a","b","r","v","d","c"].forEach(x=>delete S[k+x])});save();draw()});
 draw();if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script></body></html>
