@@ -1,0 +1,59 @@
+<!doctype html><html lang="ms"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Terminal 3 Blending Ratio</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0b4f4a">
+<style>
+:root{--bg:#f2f4f3;--c:#fff;--t:#17211f;--a:#0b4f4a;--l:#d5ddda;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#101615;--c:#19211f;--t:#e6eeec;--a:#2a8c82;--l:#33413d;color-scheme:dark}}
+body{margin:0;padding:env(safe-area-inset-top) 10px 30px;background:var(--bg);color:var(--t);font:15px system-ui,sans-serif;max-width:560px;margin:auto}
+nav{display:flex;gap:6px;padding:10px 0}button{flex:1;padding:10px;border:1px solid var(--l);border-radius:8px;background:var(--c);color:var(--t);font:inherit}
+button.on{background:var(--a);color:#fff}
+section{background:var(--c);border:1px solid var(--l);border-radius:10px;padding:10px;margin-bottom:10px}
+h3{margin:0 0 8px;font-size:15px}label{display:block;font-size:12px}
+input{width:100%;box-sizing:border-box;padding:8px;border:1px solid var(--l);border-radius:6px;background:var(--bg);color:var(--t);font-size:16px}
+.g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:6px}
+output{display:block;font-weight:600;font-variant-numeric:tabular-nums}
+</style></head><body><h2>Terminal 3 Blending</h2><nav></nav><main></main><script>
+const T={"Transfer T1":[["TK-A",1.142,50,"",""],["TK-B",1.142,50,"",""],["TK-C",1.142,50,17349,17342],["TK-D",1.142,50,13740,13734]],
+"Transfer 2":[["TK-E",1.102,70,"",""],["TK-F",2.559,50,16742,15867],["TK-G",1.797,50,"",""],["TK-H",1.797,30,10880,9700]]};
+const D=[["TK-5100E",22240,154,80,100],["TK-5100F",22240,154,80,100],["TK-5100G",3063,188,120,130],["TK-5100H",22240,154,120,130]];
+let S={};try{S=JSON.parse(localStorage.t3||"{}")}catch(e){}
+let tab=S.tab||"Transfer T1";
+const v=(k,d)=>S[k]??d,n=k=>parseFloat(document.querySelector(`[data-k="${k}"]`).value)||0;
+const f=x=>x.toLocaleString("en-US",{maximumFractionDigits:3});
+const inp=(k,l,d,type="number")=>`<label>${l}<input data-k="${k}" type="${type}" step="any" inputmode="decimal" value="${v(k,d)}"></label>`;
+const out=(id,l)=>`<label>${l}<output id="${id}">0</output></label>`;
+const set=(id,x)=>document.getElementById(id).textContent=x;
+function draw(){
+document.querySelector("nav").innerHTML=[...Object.keys(T),"Bottom Drain"].map(x=>`<button class="${x==tab?"on":""}">${x}</button>`).join("");
+let h="";
+if(T[tab]){
+h+=`<section><div class="g">${inp(tab+"t1","Masa mula","","time")}${inp(tab+"t2","Masa latest","","time")}</div></section>`;
+T[tab].forEach(([id,vol,req,a,b])=>{const k=tab+id;h+=`<section><h3>${id}</h3>
+<div class="g">${inp(k+"a","Level mula",a)}${inp(k+"b","Level latest",b)}${inp(k+"r","Ratio diminta %",req)}</div>
+<div class="g">${inp(k+"v","VOL",vol)}${inp(k+"d","Density",.67)}${inp(k+"c","VCF",.98)}</div>
+<div class="g">${out(k+"m1","MT mula")}${out(k+"m2","MT latest")}${out(k+"x","Beza MT")}</div>
+<div class="g">${out(k+"q","MT diminta")}${out(k+"p","Ratio sebenar %")}</div></section>`});
+h+=`<section><h3>Jumlah</h3><div class="g">${out("s1","MT mula")}${out("s2","MT latest")}${out("sx","Beza MT")}</div></section>`;
+}else D.forEach(([id,l,w,min,max])=>{h+=`<section><h3>${id}</h3>
+<div class="g">${inp(id+"l","Level sebelum",l)}${inp(id+"w","Water cut",w)}</div>
+<div class="g">${inp(id+"n","Min",min)}${inp(id+"x","Max",max)}</div>
+<div class="g">${out(id+"q1","Drain (min)")}${out(id+"a1","Level selepas")}</div>
+<div class="g">${out(id+"q2","Drain (max)")}${out(id+"a2","Level selepas")}</div></section>`});
+document.querySelector("main").innerHTML=h+`<button id="r">Reset tab ini</button>`;calc()}
+function calc(){
+if(T[tab]){
+const R=T[tab].map(([id])=>{const k=tab+id,m=s=>n(k+s)*n(k+"v")*n(k+"d")*n(k+"c"),a=m("a"),b=m("b");
+const ready=document.querySelector(`[data-k="${k}a"]`).value!==""&&document.querySelector(`[data-k="${k}b"]`).value!=="";
+const half=(document.querySelector(`[data-k="${k}a"]`).value!=="")!=(document.querySelector(`[data-k="${k}b"]`).value!=="");
+set(k+"m1",f(a));set(k+"m2",f(b));return{k,a,b,half,x:ready?a-b:0}});
+const s=p=>R.reduce((t,r)=>t+r[p],0),X=s("x");
+R.forEach(r=>{set(r.k+"x",r.half?"Isi 2 level":f(r.x));set(r.k+"q",f(X*n(r.k+"r")/100));set(r.k+"p",X?f(r.x*100/X):"0")});
+set("s1",f(s("a")));set("s2",f(s("b")));set("sx",f(X));
+}else D.forEach(([id])=>[["n",1],["x",2]].forEach(([m,i])=>{const q=n(id+"w")-n(id+m);set(id+"q"+i,f(q));set(id+"a"+i,f(n(id+"l")-q))}))}
+const save=()=>{try{localStorage.t3=JSON.stringify(S)}catch(e){}};
+addEventListener("input",e=>{S[e.target.dataset.k]=e.target.value;save();calc()});
+addEventListener("click",e=>{if(e.target.closest("nav button"))tab=S.tab=e.target.textContent;
+else if(e.target.id=="r"){if(e.target.textContent!="Tekan lagi untuk sahkan"){e.target.textContent="Tekan lagi untuk sahkan";return}
+document.querySelectorAll("main input").forEach(i=>delete S[i.dataset.k])}else return;save();draw()});
+draw();if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script></body></html>
