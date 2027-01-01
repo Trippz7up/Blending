@@ -1,4 +1,9 @@
 <!doctype html><html lang="ms"><head><meta charset="utf-8">
+<script id="gate">
+// Screen lock only, not data security. Reads the saved session, so it works offline.
+function gate(){if(!localStorage.getItem("sb-oxbqkimzespayqmzecap-auth-token"))location.replace("../TermXmaster/")}
+gate();addEventListener("pageshow",gate);
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Naphtha Blending</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#060b07">
 <style>
