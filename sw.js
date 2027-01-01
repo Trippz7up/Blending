@@ -1,4 +1,10 @@
 const C="t3-v3",F=["./","index.html","manifest.json","icon-192.png","icon-512.png","logo.webp"];
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F)))});
 self.addEventListener("activate",e=>e.waitUntil(clients.claim()));
-self.addEventListener("fetch",e=>e.respondWith(fetch(e.request,{cache:"no-cache"}).then(r=>{if(r.ok){const x=r.clone();caches.open(C).then(c=>c.put(e.request,x))}return r}).catch(()=>caches.match(e.request))));
+let slow=0;
+self.addEventListener("fetch",e=>{
+ // Weak signal can hang without failing: after 3 s use the stored copy, then skip the wait for the next 10 s.
+ let done=false;
+ const net=fetch(e.request,{cache:"no-cache"}).then(r=>{if(r.ok){const c=r.clone();caches.open(C).then(x=>x.put(e.request,c))}return r}).finally(()=>{done=true});
+ const late=new Promise(r=>setTimeout(r,Date.now()-slow<1e4?0:3000)).then(()=>caches.match(e.request)).then(hit=>{if(!hit)return net;if(!done)slow=Date.now();return hit});
+ e.respondWith(Promise.race([net.catch(()=>caches.match(e.request)),late]));e.waitUntil(net.catch(()=>{}))});
