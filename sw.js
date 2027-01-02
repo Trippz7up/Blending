@@ -1,6 +1,6 @@
-const C="t3-v3",F=["./","index.html","manifest.json","icon-192.png","icon-512.png","logo.webp"];
+const C="t3-v4",F=["./","index.html","manifest.json","icon-192.png","icon-512.png","logo.webp","style.css","app.js","blend.js","tanks.webp","krona-one.woff2"];
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F)))});
-self.addEventListener("activate",e=>e.waitUntil(clients.claim()));
+self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith("t3-")&&x!==C).map(x=>caches.delete(x)))));clients.claim()});
 let slow=0;
 self.addEventListener("fetch",e=>{
  // Weak signal can hang without failing: after 3 s use the stored copy, then skip the wait for the next 10 s.

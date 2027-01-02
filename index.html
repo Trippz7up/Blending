@@ -5,56 +5,10 @@ function gate(){if(!localStorage.getItem("sb-oxbqkimzespayqmzecap-auth-token")){
 gate();addEventListener("pageshow",gate);
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Naphtha Blending</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#060b07">
-<style>
-:root{color-scheme:dark;--g:#4dff88;--d:#7fa88b;--l:#1d3a26;--c:#0b130d;--r:#ff6666}
-body{margin:0 auto;max-width:520px;padding:env(safe-area-inset-top) 12px 30px;background:#060b07;color:#d6f5de;font:14px ui-monospace,Menlo,Consolas,monospace}
-h1{font-size:19px;color:var(--g);margin:16px 0 10px}h1::before{content:"> "}h1::after{content:"_"}
-nav,.act{display:flex;gap:8px;margin-bottom:10px}button{flex:1;padding:11px 4px;background:var(--c);color:var(--g);border:1px solid var(--l);border-radius:4px;font:inherit}
-button.on{background:var(--g);color:#041007;font-weight:700}
-section{background:var(--c);border:1px solid var(--l);border-radius:4px;padding:12px;margin-bottom:10px}
-section.bad{border-color:var(--r)}h3{margin:0 0 8px;color:var(--g);font-size:14px}
-.g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}label{font-size:11px;color:var(--d);min-width:0}
-input{width:100%;box-sizing:border-box;margin-top:3px;padding:8px 6px;background:#060b07;color:var(--g);border:1px solid var(--l);border-radius:4px;font:16px ui-monospace,monospace}
-dl{display:grid;grid-template-columns:1fr auto;gap:3px 8px;margin:10px 0 0}dt{color:var(--d)}dd{margin:0;text-align:right}
-summary{color:var(--d);font-size:12px;margin:10px 0 6px}.ok{color:var(--g)}.no{color:var(--r)}.msg:not(:empty){margin-top:8px;color:var(--r)}
-#splash{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:#020d23;animation:splash .3s 1s forwards}#splash img{border-radius:22%}
-@keyframes splash{to{opacity:0;visibility:hidden}}.menu{display:inline-flex;align-items:center;min-height:44px;margin-bottom:-16px;color:var(--g);text-decoration:none}
-</style></head><body><div id="splash" onclick="this.remove()"><img src="logo.webp" width="200" height="200" alt=""></div><a class="menu" href="../TermXmaster/#open">&lt; Main Menu</a><h1>Naphtha Blending</h1><nav></nav><main></main>
-<div class="act"><button id="share">Salin / Share</button></div>
-<div class="act"><button id="shift">Shift baru</button><button id="reset">Reset</button></div><script>
-const T={"Transfer T1":[["TK-A",1.142],["TK-B",1.142],["TK-C",1.142],["TK-D",1.142]],"Transfer T3":[["TK-E",1.102],["TK-F",2.559],["TK-G",1.797],["TK-H",1.797]]};
-let S={};try{S=JSON.parse(localStorage.t3b||"{}")}catch(e){}
-let tab=T[S.tab]?S.tab:"Transfer T1",text="";
-const $=q=>document.querySelector(q),raw=k=>S[k]??"",num=(k,d=0)=>{const x=parseFloat(S[k]??d);return isNaN(x)?0:x};
-const f=x=>x.toLocaleString("en-US",{maximumFractionDigits:3});
-const inp=(k,l,d="")=>`<label>${l}<input data-k="${k}" type="number" step="any" inputmode="decimal" value="${S[k]??d}"></label>`;
-const rows=a=>a.map(([l,v,c])=>`<dt>${l}</dt><dd class="${c||""}">${v}</dd>`).join("");
-const save=()=>{try{localStorage.t3b=JSON.stringify(S)}catch(e){}};
-function draw(){
-$("nav").innerHTML=Object.keys(T).map(x=>`<button class="${x==tab?"on":""}">${x}</button>`).join("");
-$("main").innerHTML=T[tab].map(([id,vol])=>{const k=tab+id;return`<section id="s-${id}"><h3>[${id}]</h3><div class="g">${inp(k+"a","Level mula")}${inp(k+"b","Level latest")}${inp(k+"r","Ratio %")}</div>
-<dl></dl><div class="msg"></div><details><summary>VOL / Density / VCF</summary><div class="g">${inp(k+"v","VOL",vol)}${inp(k+"d","Density",.67)}${inp(k+"c","VCF",.98)}</div></details></section>`}).join("")+`<section id="sum"><h3>[JUMLAH]</h3><dl></dl><div class="msg"></div></section>`;calc()}
-function calc(){
-const R=T[tab].map(([id,vol])=>{const k=tab+id,m=num(k+"v",vol)*num(k+"d",.67)*num(k+"c",.98),a=num(k+"a"),b=num(k+"b");
-const ha=raw(k+"a")!=="",hb=raw(k+"b")!=="",up=ha&&hb&&b>a,ok=ha&&hb&&!up;
-return{id,m,ha,hb,up,ok,drop:ok?a-b:0,x:ok?(a-b)*m:0,m1:a*m,m2:b*m,r:num(k+"r"),hr:raw(k+"r")!==""}});
-const sum=p=>R.reduce((t,r)=>t+r[p],0),X=sum("x"),P=sum("r");
-text=`NAPHTHA BLENDING - ${tab}\n${new Date().toLocaleString("en-GB")}\n`;
-R.forEach(r=>{const s=$("#s-"+r.id),p=X?r.x*100/X:0,out=[["MT mula / latest",f(r.m1*r.ha)+" / "+f(r.m2*r.hb)],["Beza MT",f(r.x)]];
-if(r.ok&&X){const df=p-r.r;out.push(["Ratio sebenar",f(p)+"%"+(r.hr?` (${df>0?"+":""}${f(df)})`:""),r.hr?(Math.abs(df)<=2?"ok":"no"):""]);
-if(r.hr&&r.m){const t=X*r.r/100/r.m,j=t-r.drop;out.push(["MT diminta",f(X*r.r/100)],["Level patut turun",f(t)],["Pelarasan",Math.abs(j)<.5?"Cukup":j>0?"Kurang "+f(j):"Lebih "+f(-j)])}
-text+=`${r.id}: ${f(r.x)} MT, ${f(p)}%${r.hr?" (diminta "+f(r.r)+"%)":""}\n`}
-s.querySelector("dl").innerHTML=rows(out);s.classList.toggle("bad",r.up);
-s.querySelector(".msg").textContent=r.up?"! Level latest lebih tinggi daripada level mula. Tank ini tidak dikira.":r.ha!=r.hb?"Isi kedua-dua level.":""});
-$("#sum dl").innerHTML=rows([["MT mula",f(R.reduce((t,r)=>t+r.m1*r.ha,0))],["MT latest",f(R.reduce((t,r)=>t+r.m2*r.hb,0))],["Beza MT",f(X)],["Ratio diminta",f(P)+"%"]]);
-$("#sum .msg").textContent=R.some(r=>r.hr)&&Math.abs(P-100)>.01?"! Jumlah ratio diminta bukan 100%.":"";
-text+=`JUMLAH: ${f(X)} MT`+(R.some(r=>r.up)?"\n! Ada level salah, semak semula.":"")}
-addEventListener("input",e=>{S[e.target.dataset.k]=e.target.value;save();calc()});
-addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;
-if(b.parentNode.tagName=="NAV"){tab=S.tab=b.textContent;save();draw();return}
-if(b.id=="share"){try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);b.textContent="Disalin";setTimeout(()=>b.textContent="Salin / Share",1500)}}catch(e){}return}
-if(!b.dataset.old){b.dataset.old=b.textContent;b.textContent="Tekan lagi";setTimeout(()=>{b.textContent=b.dataset.old;delete b.dataset.old},3000);return}
-T[tab].forEach(([id])=>{const k=tab+id;if(b.id=="shift"){if(raw(k+"b")!==""){S[k+"a"]=S[k+"b"];delete S[k+"b"]}}else["a","b","r","v","d","c"].forEach(x=>delete S[k+x])});save();draw()});
-draw();if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
-</script></body></html>
+<title>Naphtha Blending</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#020d23">
+<link rel="stylesheet" href="style.css"></head>
+<body><div id="splash" onclick="this.remove()"><img src="logo.webp" width="200" height="200" alt=""></div>
+<header><a class="back" href="../TermXmaster/#open" aria-label="Main Menu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"/></svg></a><h1>Naphtha Blending</h1></header>
+<main id="app"></main>
+<dialog id="ask" aria-labelledby="ask-t"></dialog>
+<script type="module" src="app.js"></script></body></html>
