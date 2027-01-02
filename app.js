@@ -36,15 +36,14 @@ const input = (id, x, label, hint = '') => `<label>${label}<input id="${x}-${id}
 let open = false, shown = false; // shown: the result belongs to the input on screen. Any change hides it until CALCULATE.
 function draw() {
   const ids = picked(), all = Object.keys(TANKS[S.tab]), two = ids.length === 2, focus = document.activeElement?.id;
-  const choose = ids.map((id, i) => `<div class="panel pick"><label for="pick-${i}">Tank ${'ABCD'[i]}</label>${two ? '' : `<button class="drop" data-drop="${id}" aria-label="Buang ${id}">${icon('close')}</button>`}<select id="pick-${i}" data-pick="${i}">${
-    all.map(x => `<option ${x === id ? 'selected' : ''} ${x !== id && ids.includes(x) ? 'disabled' : ''}>${x}</option>`).join('')}</select></div>`);
-  $('#app').innerHTML = `<div class="transfer"><span>Transfer</span><div class="seg" role="group" aria-label="Transfer">${Object.keys(TANKS).map((t, i) => `<button id="tab-${i}" data-tab="${t}" aria-pressed="${t === S.tab}">${t}</button>`).join('')}</div></div>
-<div class="${two ? 'swap-row' : 'tanks'}">${choose.join(two ? `<button id="swap" data-do="swap" aria-label="Tukar Tank A dan Tank B">${icon('swap')}</button>` : '')}</div>
-<div class="title"><h2>${icon('water')}Input Level</h2>${ids.length < all.length ? `<button id="add" class="link" data-do="add">${icon('plus')}Tambah tangki</button>` : ''}</div>
-<div class="tanks">${ids.map((id, i) => `<section class="panel level"><h3>${icon('tank')}Tank ${'ABCD'[i]} – ${id}</h3><div class="pair">${input(id, 'a', 'Level Mula (mm)')}${input(id, 'b', 'Level Latest (mm)')}</div><p class="msg" id="msg-${id}" role="status"></p></section>`).join('')}</div>
-<details class="panel" id="base" ${open ? 'open' : ''}><summary>${icon('gear')}<span><b>Nilai Asas Tangki (<i id="edited"></i>)</b><small>VOL / Density / VCF <u>(${ids.join(' & ')})</u></small></span><em>Edit jika perlu${icon('next')}</em></summary>${ids.map(id => `<fieldset><legend>${id}</legend>${[['v', 'VOL'], ['d', 'Density'], ['c', 'VCF']].map(([x, l]) => input(id, x, l, base(id, x))).join('')}</fieldset>`).join('')}<button class="link" data-do="base">Guna nilai default</button></details>
-<section class="panel goal">${icon('target')}<div><h2>Target Ratio (${'ABCD'.slice(0, ids.length).split('').join(' : ')})</h2><div class="goals">${ids.map((id, i) => i < ids.length - 1
-    ? `<span><input id="r-${id}" data-k="${id} r" type="number" step="any" min="0" max="100" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Target ${id} (%)" value="${esc(get(id, 'r'))}"> %</span>` : '<span><output id="rest"></output> %</span>').join('<b>:</b>')}</div><p class="msg" id="msg-goal" role="status"></p></div></section>
+  const card = (id, i) => `<section class="panel level"><div class="pick"><label for="pick-${i}"><span>Tank </span>${'ABCD'[i]}</label><select id="pick-${i}" data-pick="${i}">${
+    all.map(x => `<option ${x === id ? 'selected' : ''} ${x !== id && ids.includes(x) ? 'disabled' : ''}>${x}</option>`).join('')}</select>${two ? '' : `<button class="drop" data-drop="${id}" aria-label="Buang ${id}">${icon('close')}</button>`}</div><div class="pair">${input(id, 'a', 'Mula')}${input(id, 'b', 'Latest')}</div><p class="msg" id="msg-${id}" role="status"></p></section>`;
+  $('#app').innerHTML = `<div class="seg" role="group" aria-label="Transfer">${Object.keys(TANKS).map((t, i) => `<button id="tab-${i}" data-tab="${t}" aria-pressed="${t === S.tab}">${t}</button>`).join('')}</div>
+<div class="title"><h2>${icon('water')}Input Level (mm)</h2>${ids.length < all.length ? `<button id="add" class="link" data-do="add">${icon('plus')}Tambah tangki</button>` : ''}</div>
+<div class="tanks">${ids.map(card).join('')}${two ? `<button id="swap" data-do="swap" aria-label="Tukar Tank A dan Tank B">${icon('swap')}</button>` : ''}</div>
+<section class="panel goal">${icon('target')}<h2>Target</h2><div class="goals">${ids.map((id, i) => i < ids.length - 1
+    ? `<input id="r-${id}" data-k="${id} r" type="number" step="any" min="0" max="100" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Target ${id} (%)" value="${esc(get(id, 'r'))}">` : '<output id="rest"></output>').join('<b>:</b>')}<b>%</b></div><p class="msg" id="msg-goal" role="status"></p></section>
+<details class="panel" id="base" ${open ? 'open' : ''}><summary>${icon('gear')}<span>VOL / Density / VCF (<i id="edited"></i>)</span><em>Edit${icon('next')}</em></summary>${ids.map(id => `<fieldset><legend>${id}</legend>${[['v', 'VOL'], ['d', 'Density'], ['c', 'VCF']].map(([x, l]) => input(id, x, l, base(id, x))).join('')}</fieldset>`).join('')}<button class="link" data-do="base">Guna nilai default</button></details>
 <div class="act"><button id="calc" class="main" data-do="calculate">${icon('calc')}CALCULATE</button><button id="reset" data-do="reset">${icon('reset')}RESET</button></div>
 <section id="result" class="panel" aria-live="polite"></section>`;
   if (focus) document.getElementById(focus)?.focus({ preventScroll: true });
@@ -66,14 +65,15 @@ function calc() {
     if (msg.textContent !== text) msg.textContent = text;
     msg.parentNode.classList.toggle('bad', !!text);
   }
-  const adjust = r => Math.abs(r.adjust) < .5 ? 'Cukup' : `${r.adjust > 0 ? 'Kurang' : 'Lebih'} ${f(Math.abs(r.adjust), 0)} mm`;
+  const adjust = r => Math.abs(r.adjust) < .5 ? 'Cukup' : `${r.adjust > 0 ? 'Kurang' : 'Lebih'} ${f(Math.abs(r.adjust), 0)}`;
+  const places = ids.length > 2 ? 1 : 2; // narrow columns: longer numbers would touch each other
+  const row = (name, cell, look = '') => `<tr class="${look}"><th scope="row">${name}</th>${B.rows.map(r => `<td>${cell(r)}</td>`).join('')}</tr>`;
   const note = !shown ? 'Tekan CALCULATE untuk lihat keputusan.' : B.ready ? '' : wrong ? 'Betulkan level yang bertanda merah.' : B.rows.every(r => r.done) ? 'Level belum turun.' : 'Isi level semua tangki dahulu.';
   // With two tanks the difference of B is always the opposite of A
   const far = B.rows.reduce((a, r) => Math.abs(r.off) > Math.abs(a.off) + 1e-9 ? r : a), fine = B.rows.every(r => r.ok);
-  $('#result').innerHTML = `<h2>${icon('chart')}Result – Comparison</h2>${note ? `<p class="note">${note}</p>` : `<div class="panel columns">${B.rows.map(r => `<div><h3>${r.id}</h3><p>MT Dipindah</p><strong class="mt">${f(r.mt, 2)} MT</strong><p>Actual Ratio</p><strong class="ratio">${f(r.ratio, 2)} %</strong>${
-    r.adjust === undefined ? '' : `<p>Pelarasan</p><strong class="adjust">${adjust(r)}</strong><small>Patut turun ${f(r.need, 0)} mm</small>`}<small>MT semasa ${f(r.left, 2)}</small></div>`).join('')}</div>
-<div class="panel verdict">${far.off === undefined ? '<p class="note">Isi Target Ratio untuk lihat beza dan pelarasan.</p>' : `<p>Beza dari Target <u>(${far.id})</u><b class="pill ${fine ? 'ok' : 'no'}">${signed(far.off, 2)} %</b></p><div class="status ${fine ? 'ok' : 'no'}">${icon(fine ? 'ok' : 'warn')}<p>Status<b>${fine ? 'Dalam had ±2%' : 'Perlu Semakan'}</b></p></div>`}</div>
-<p class="sum">Jumlah dipindah <b>${f(B.total, 2)} MT</b></p>`}`;
+  $('#result').innerHTML = `<h2>${icon('chart')}Result${note ? '' : `<small>Jumlah ${f(B.total, 2)} MT</small>`}</h2>${note ? `<p class="note">${note}</p>` : `<table class="n${B.rows.length}"><tr><td></td>${B.rows.map(r => `<th scope="col"><span>${r.id}</span></th>`).join('')}</tr>${
+    row('Actual ratio', r => `${f(r.ratio, 2)}%`, 'ratio')}${row('MT dipindah', r => f(r.mt, places), 'mt')}${B.goal ? row('Pelarasan mm', adjust, 'adjust') + row('Patut turun mm', r => f(r.need, 0)) : ''}${row('MT semasa', r => f(r.left, places))}</table>
+<div class="verdict">${far.off === undefined ? '<p class="note">Isi Target untuk lihat beza dan pelarasan.</p>' : `<span>Beza target <u>${far.id}</u></span><b class="pill ${fine ? 'ok' : 'no'}">${signed(far.off, 2)}%</b><b class="status ${fine ? 'ok' : 'no'}">${icon(fine ? 'ok' : 'warn')}${fine ? 'Dalam ±2%' : 'Perlu Semakan'}</b>`}</div>`}`;
   report = `NAPHTHA BLENDING - ${S.tab}\n${new Date().toLocaleString('en-GB')}\n${B.rows.map(r => `${r.id}: ${f(r.mt)} MT${r.ratio === undefined ? '' : `, ${f(r.ratio)}%`}${r.target === undefined ? '' : ` (diminta ${f(r.target)}%)`}\n`).join('')}JUMLAH: ${f(B.total)} MT${wrong ? '\n! Ada level salah, semak semula.' : B.rows.every(r => r.done) ? '' : '\n! Level belum lengkap.'}`;
 }
 
