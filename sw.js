@@ -1,4 +1,4 @@
-const C="t3-v5",F=["./","index.html","manifest.json","icon-192.png","icon-512.png","logo.webp","style.css","app.js","blend.js","tanks.webp"];
+const C="t3-v6",F=["./","index.html","manifest.json","icon-192.png","icon-512.png","logo.webp","style.css","app.js","blend.js","tanks.webp"];
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F)))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith("t3-")&&x!==C).map(x=>caches.delete(x)))));clients.claim()});
 let slow=0;
